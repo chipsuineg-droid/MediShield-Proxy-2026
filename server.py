@@ -1,10 +1,20 @@
 import json
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Security, Depends
+from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from medishield_proxy import MediShieldProxy, LeakageSimulator, simulate_external_llm_inference
+
+API_KEY = "MEDISHIELD-API-KEY-2026"
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=True)
+
+def get_api_key(api_key_header: str = Security(api_key_header)):
+    """Validates the provided API key against the expected secure key."""
+    if api_key_header != API_KEY:
+        raise HTTPException(status_code=403, detail="Could not validate API KEY")
+    return api_key_header
 
 app = FastAPI(title="MediShield Proxy API", version="3.0")
 
@@ -24,12 +34,22 @@ class ProcessRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
+    """
+    Serves the main enterprise dashboard UI.
+    Provides the single-page application entry point for the medical personnel.
+    """
     with open("static/index.html", "r", encoding="utf-8") as f:
         return f.read()
 
 
 @app.post("/api/process")
-async def process_text(req: ProcessRequest):
+async def process_text(req: ProcessRequest, api_key: str = Depends(get_api_key)):
+    """
+    Core anonymization endpoint. Receives raw clinical text and passes it
+    through the MediShield-Proxy engine (4-pass NLP, Semantic Generalization,
+    and Performance Instrumentation) before simulating external LLM processing
+    and local re-identification. Secure endpoint requiring X-API-Key header.
+    """
     if not req.raw_text.strip():
         raise HTTPException(status_code=400, detail="Input text cannot be empty.")
 
@@ -61,6 +81,10 @@ async def process_text(req: ProcessRequest):
 
 @app.get("/api/health")
 async def health():
+    """
+    Public healthcheck endpoint.
+    Used by load balancers and orchestrators to verify the proxy's operational status.
+    """
     return {
         "status":     "online",
         "engine":     "MediShield-Proxy v3.0",
@@ -70,7 +94,7 @@ async def health():
 
 
 @app.get("/api/leakage-test")
-async def leakage_test():
+async def leakage_test(api_key: str = Depends(get_api_key)):
     """
     Runs the LeakageSimulator test harness.
     Demonstrates the documented 4.7% name leakage flaw in the rule-based

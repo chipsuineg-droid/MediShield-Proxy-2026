@@ -64,6 +64,30 @@ function resetPipeline() {
   );
 }
 
+const API_KEY = "MEDISHIELD-API-KEY-2026";
+
+// ── THEME TOGGLE ───────────────────────────────────────────────────────────
+function initTheme() {
+  const savedTheme = localStorage.getItem("theme");
+  const isLight = savedTheme === "light";
+  if (isLight) {
+    document.documentElement.classList.add("theme-light");
+    document.getElementById("icon-sun").classList.remove("hidden");
+    document.getElementById("icon-moon").classList.add("hidden");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const isLight = root.classList.toggle("theme-light");
+    localStorage.setItem("theme", isLight ? "light" : "dark");
+    document.getElementById("icon-sun").classList.toggle("hidden", !isLight);
+    document.getElementById("icon-moon").classList.toggle("hidden", isLight);
+  });
+});
+
 // ── Clear ────────────────────────────────────────────────────────────────────
 function clearInput() {
   document.getElementById("raw-input").value = "";
@@ -149,8 +173,11 @@ async function runPipeline() {
     // ── API call ───────────────────────────────────────────────────────────
     const res = await fetch("/api/process", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ raw_text: raw }),
+      headers: { 
+        "Content-Type": "application/json",
+        "X-API-Key": API_KEY 
+      },
+      body: JSON.stringify({ raw_text: raw })
     });
 
     if (!res.ok) {
@@ -267,7 +294,9 @@ async function runLeakageTest() {
   document.getElementById("leakage-section").classList.remove("hidden");
 
   try {
-    const res = await fetch("/api/leakage-test");
+    const res = await fetch("/api/leakage-test", {
+      headers: { "X-API-Key": API_KEY }
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     

@@ -55,6 +55,24 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
+:root.theme-light {
+  /* Backgrounds */
+  --bg-0:  #f4f6fb;
+  --bg-1:  #ffffff;
+  --bg-2:  #ffffff;
+  --bg-3:  #eef0f8;
+
+  /* Text */
+  --text-0: #0c0e14;
+  --text-1: #2a3045;
+  --text-2: #5b6585;
+  --text-3: #8a94b3;
+
+  /* Borders */
+  --border-0: rgba(0,0,0,0.08);
+  --border-1: rgba(0,0,0,0.15);
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
@@ -149,6 +167,26 @@ body {
   50%      { opacity:0.5; box-shadow: 0 0 3px var(--mint); }
 }
 .status-sep { width: 1px; height: 14px; background: var(--border-1); }
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.theme-toggle {
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover { color: var(--mint); border-color: var(--mint-border); }
+.theme-toggle svg { width: 15px; height: 15px; }
 
 .header-badge {
   font-size: 11px;
